@@ -5,7 +5,7 @@ import {
   JwtClaims,
 } from '@nestjs/authentication';
 import { UsersService } from '../users/users.service';
-import { User } from '../generated/prisma/client';
+import { User } from '../../generated/prisma/client';
 
 @Injectable()
 export class JwtAuth extends JwtBearerProvider<User> {

@@ -2,14 +2,15 @@ import { Module } from '@nestjs/common';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { PrismaModule } from './prisma/prisma.module';
-import { UsersModule } from './users/users.module';
-import { AuthModule } from './auth/auth.module';
+import { PrismaModule } from './config/prisma/prisma.module';
+import { UsersModule } from './models/users/users.module';
+import { AuthModule } from './models/auth/auth.module';
+import { envConfig } from './config';
 
 @Module({
   imports: [
     AuthenticationModule.forRoot({
-      accessToken: { key: process.env.JWT_SECRET!, ttl: '15m' },
+      accessToken: { key: envConfig.jwtSecret, ttl: '15m' },
     }),
     PrismaModule,
     UsersModule,
