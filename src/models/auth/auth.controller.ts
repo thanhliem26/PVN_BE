@@ -1,5 +1,6 @@
 import { Body, Controller, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
 import { Public, TokenService } from '@nestjs/authentication';
+import { Throttle } from '@nestjs/throttler';
 import { CredentialsService } from './credentials.service';
 import {
   loginSchema,
@@ -16,6 +17,7 @@ export class AuthController {
     private readonly tokens: TokenService,
   ) {}
 
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('register')
   async register(@Body({ schema: registerSchema }) body: RegisterInput) {
     const user = await this.credentials.register(
@@ -26,6 +28,7 @@ export class AuthController {
     return this.tokens.issue(user.id, { method: 'password' });
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('login')
   @HttpCode(200)
   async login(@Body({ schema: loginSchema }) body: LoginInput) {
