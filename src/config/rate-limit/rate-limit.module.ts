@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
-// Imported after AuthenticationModule: global guards run in module order, so request.user is set here.
+// Imported after AuthModule (app.module.ts): global guards run in module
+// order, so JwtAuthGuard đã gắn request.user trước khi ThrottlerGuard chạy.
 @Module({
   imports: [
     ThrottlerModule.forRoot({

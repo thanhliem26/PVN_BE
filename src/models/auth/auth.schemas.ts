@@ -13,7 +13,11 @@ export const loginSchema = z.object({
 });
 export type LoginInput = z.infer<typeof loginSchema>;
 
-export const refreshSchema = z.object({
-  refreshToken: z.string().min(1),
-});
+// refreshToken optional trong body: ưu tiên đọc từ body (tiện test Postman),
+// nếu không có thì đọc từ cookie httpOnly (xem auth.controller.ts).
+export const refreshSchema = z
+  .object({
+    refreshToken: z.string().min(1).optional(),
+  })
+  .default({});
 export type RefreshInput = z.infer<typeof refreshSchema>;
