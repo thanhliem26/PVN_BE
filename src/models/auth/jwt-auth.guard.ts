@@ -12,6 +12,7 @@ import { UsersService } from '../users/users.service';
 import { RedisService } from '../../config/redis/redis.service';
 import { accessSessionKey } from './auth.constants';
 import { IS_PUBLIC_KEY } from './public.decorator';
+import { IS_OPTIONAL_AUTH_KEY } from './optional-auth.decorator';
 import type { AccessTokenPayload, AuthenticatedRequest } from './auth.types';
 
 @Injectable()
@@ -30,9 +31,21 @@ export class JwtAuthGuard implements CanActivate {
     ]);
     if (isPublic) return true;
 
+    // @OptionalAuth(): vẫn thử xác thực (để request.user có nếu khách ĐÃ đăng
+    // nhập), nhưng bất kỳ bước nào thất bại thì coi như khách ẩn danh — cho
+    // qua (return true), không 401. Mặc định (không có decorator nào) vẫn
+    // fail-closed như cũ: thiếu/sai token là 401 luôn.
+    const isOptional = this.reflector.getAllAndOverride<boolean>(
+      IS_OPTIONAL_AUTH_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = this.extractToken(request);
-    if (!token) throw new UnauthorizedException('Access token required');
+    if (!token) {
+      if (isOptional) return true;
+      throw new UnauthorizedException('Access token required');
+    }
 
     let payload: AccessTokenPayload;
     try {
@@ -40,9 +53,11 @@ export class JwtAuthGuard implements CanActivate {
         secret: envConfig.jwtAccessSecret,
       });
     } catch {
+      if (isOptional) return true;
       throw new UnauthorizedException('Invalid or expired access token');
     }
     if (payload.type !== 'access') {
+      if (isOptional) return true;
       throw new UnauthorizedException('Invalid token type');
     }
 
@@ -52,11 +67,15 @@ export class JwtAuthGuard implements CanActivate {
       accessSessionKey(payload.sub, payload.sessionId),
       payload.jti,
     );
-    if (!active) throw new UnauthorizedException('Session expired');
+    if (!active) {
+      if (isOptional) return true;
+      throw new UnauthorizedException('Session expired');
+    }
 
     // Tra DB lại — user bị xoá/đổi email thì chặn ngay, không đợi token hết hạn.
     const user = await this.users.findById(payload.sub);
     if (!user || user.email !== payload.email) {
+      if (isOptional) return true;
       throw new UnauthorizedException('Session revoked');
     }
 

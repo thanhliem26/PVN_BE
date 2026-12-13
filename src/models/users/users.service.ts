@@ -59,4 +59,22 @@ export class UsersService {
       data: { passwordHash },
     });
   }
+
+  /** currentUserId có đang follow targetUserId không — dùng để hiển thị nút Follow/Unfollow. */
+  async isFollowedBy(
+    currentUserId: string,
+    targetUserId: string,
+  ): Promise<boolean> {
+    if (currentUserId === targetUserId) return false;
+    const row = await this.prisma.follow.findUnique({
+      where: {
+        followerId_followingId: {
+          followerId: currentUserId,
+          followingId: targetUserId,
+        },
+      },
+      select: { id: true },
+    });
+    return !!row;
+  }
 }

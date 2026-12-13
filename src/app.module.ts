@@ -7,6 +7,7 @@ import { RateLimitModule } from './config/rate-limit/rate-limit.module';
 import { UsersModule } from './models/users/users.module';
 import { AuthModule } from './models/auth/auth.module';
 import { PostsModule } from './models/posts/posts.module';
+import { FollowModule } from './models/follow/follow.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { PostsModule } from './models/posts/posts.module';
     AuthModule,
     RateLimitModule,
     PostsModule,
+    FollowModule,
   ],
   controllers: [AppController],
   providers: [AppService],

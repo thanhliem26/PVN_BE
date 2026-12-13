@@ -9,6 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator';
+import { OptionalAuth } from '../auth/optional-auth.decorator';
 import { PostsService } from './posts.service';
 import { CommentsService } from './comments.service';
 import { LikesService } from './likes.service';
@@ -49,8 +50,15 @@ export class PostsController {
     return this.posts.feed(userId, query);
   }
 
+  // Xem bài viết KHÔNG bắt buộc đăng nhập (giống Facebook: link bài viết xem
+  // được công khai) — nhưng vẫn nhận biết đã đăng nhập hay chưa để tính đúng
+  // likedByMe nếu có.
+  @OptionalAuth()
   @Get(':id')
-  findOne(@CurrentUser('id') userId: string, @Param('id') id: string) {
+  findOne(
+    @CurrentUser('id') userId: string | undefined,
+    @Param('id') id: string,
+  ) {
     return this.posts.findOne(userId, id);
   }
 
@@ -69,6 +77,8 @@ export class PostsController {
     return this.comments.create(postId, userId, body.content);
   }
 
+  // Xem bình luận cũng công khai giống xem bài viết ở trên.
+  @OptionalAuth()
   @Get(':id/comments')
   listComments(
     @Param('id') postId: string,

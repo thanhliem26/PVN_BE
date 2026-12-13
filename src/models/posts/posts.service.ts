@@ -57,13 +57,17 @@ export class PostsService {
     };
   }
 
-  async findOne(currentUserId: string, postId: string) {
+  // currentUserId undefined = khách chưa đăng nhập xem bài public — vẫn trả
+  // được nội dung, chỉ likedByMe luôn là false cho khách.
+  async findOne(currentUserId: string | undefined, postId: string) {
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
       include: { user: { select: authorSelect } },
     });
     if (!post) throw new NotFoundException('Post not found');
-    const likedPostIds = await this.likedPostIds(currentUserId, [postId]);
+    const likedPostIds = currentUserId
+      ? await this.likedPostIds(currentUserId, [postId])
+      : new Set<string>();
     return this.toResponse(post, likedPostIds);
   }
 
