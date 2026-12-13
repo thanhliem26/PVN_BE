@@ -6,6 +6,7 @@ import { RedisModule } from './config/redis/redis.module';
 import { RateLimitModule } from './config/rate-limit/rate-limit.module';
 import { UsersModule } from './models/users/users.module';
 import { AuthModule } from './models/auth/auth.module';
+import { PostsModule } from './models/posts/posts.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AuthModule } from './models/auth/auth.module';
     // phải chạy trước ThrottlerGuard để request.user đã có sẵn lúc đếm rate limit.
     AuthModule,
     RateLimitModule,
+    PostsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
